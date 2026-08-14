@@ -1,0 +1,5 @@
+__pycache__/
+hasil_nota_pelindo/
+*.pdf
+.env
+.streamlit/
