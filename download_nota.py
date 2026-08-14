@@ -49,7 +49,8 @@ def download_notas_from_links(links, download_dir="hasil_nota_pelindo", progress
 
             try:
                 page.goto(url, timeout=60000, wait_until="domcontentloaded")
-                element = page.wait_for_selector("#embedpdf", timeout=60000)
+                # Tunggu elemen PDF muncul (embed, iframe, atau object), tidak harus visible
+                element = page.wait_for_selector("embed, iframe, object", state="attached", timeout=60000)
                 src = element.get_attribute("src")
 
                 if src:
