@@ -76,8 +76,13 @@ def download_notas_from_links(links, download_dir="hasil_nota_pelindo", progress
                         progress_callback(f"❌ Gagal: {filename} (Tag embed tidak valid)", index, len(links))
 
             except Exception as e:
+                try:
+                    page.screenshot(path=f"error_screenshot_{ze_number}.png")
+                    screenshot_msg = f" (Screenshot disimpan sbg error_screenshot_{ze_number}.png)"
+                except:
+                    screenshot_msg = ""
                 if progress_callback:
-                    progress_callback(f"❌ Error {filename}: {e}", index, len(links))
+                    progress_callback(f"❌ Error {filename}: {e}{screenshot_msg}", index, len(links))
 
         browser.close()
         

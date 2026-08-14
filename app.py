@@ -46,7 +46,37 @@ if st.button("Mulai Download 🚀"):
                 errors_log.append(message)
             
         with st.spinner("Sedang memproses... Harap tunggu, proses ini butuh waktu beberapa saat."):
-            downloaded = download_notas_from_links(links, progress_callback=update_progress)
+            import subprocess
+            import json
+            import sys
+            
+            downloaded = []
+            
+            # Kita jalankan Playwright di proses terpisah agar tidak bentrok dengan thread Streamlit!
+            process = subprocess.Popen(
+                [sys.executable, "runner.py", json.dumps(links)],
+                stdout=subprocess.PIPE,
+                stderr=subprocess.STDOUT,
+                text=True,
+                encoding="utf-8",
+                errors="replace"
+            )
+            
+            for line in process.stdout:
+                line = line.strip()
+                if not line: continue
+                
+                try:
+                    data = json.loads(line)
+                    if "status" in data and data["status"] == "done":
+                        downloaded = data.get("files", [])
+                    elif "message" in data:
+                        update_progress(data["message"], data["current"], data["total"])
+                except:
+                    # Abaikan jika bukan JSON (mungkin log biasa)
+                    pass
+            
+            process.wait()
             st.session_state.downloaded_files = downloaded
             
         status_text.text("Selesai diproses!")
