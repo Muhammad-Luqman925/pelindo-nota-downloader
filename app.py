@@ -36,9 +36,14 @@ if st.button("Mulai Download 🚀"):
         progress_bar = st.progress(0)
         status_text = st.empty()
         
+        # Tambahkan penyimpan error
+        errors_log = []
+        
         def update_progress(message, current, total):
             status_text.text(f"[{current}/{total}] {message}")
             progress_bar.progress(current / total)
+            if "❌" in message:
+                errors_log.append(message)
             
         with st.spinner("Sedang memproses... Harap tunggu, proses ini butuh waktu beberapa saat."):
             downloaded = download_notas_from_links(links, progress_callback=update_progress)
@@ -50,7 +55,12 @@ if st.button("Mulai Download 🚀"):
         if downloaded:
             st.success(f"✅ Berhasil mengunduh {len(downloaded)} dari {len(links)} nota.")
         else:
-            st.error("❌ Tidak ada nota yang berhasil diunduh. Silakan cek link Anda.")
+            st.error("❌ Tidak ada nota yang berhasil diunduh. Silakan cek link Anda atau lihat log error di bawah.")
+            
+        if errors_log:
+            with st.expander("Lihat Detail Error", expanded=True):
+                for err in errors_log:
+                    st.write(err)
 
 # Fitur Merge
 if st.session_state.downloaded_files:
